@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-нолики со звуками</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            border-radius: 2px;
+        }
+        
+        .players {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+        
+        .player {
+            padding: 15px 20px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            width: 45%;
+        }
+        
+        .player.active {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .player-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 12px;
+            margin: 0 auto 25px;
+            max-width: 350px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .cell.x {
+            color: #ff5252;
+        }
+        
+        .cell.o {
+            color: #2196f3;
+        }
+        
+        .cell.win {
+            animation: win-pulse 1.5s infinite;
+            background: linear-gradient(135deg, #6a11cb33 0%, #2575fc33 100%);
+        }
+        
+        @keyframes win-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .status {
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            min-height: 40px;
+        }
+        
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+        
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .score-label {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-restart {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+        }
+        
+        .btn-new-game {
+            background: white;
+            color: #333;
+            border: 2px solid #6a11cb;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .sound-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .sound-control:hover {
+            transform: scale(1.1);
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff5252;
+            opacity: 0;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .player {
+                padding: 10px 15px;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+            }
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="sound-control" id="soundToggle">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        
+        <h1>Крестики-Нолики</h1>
+        
+        <div class="players">
+            <div class="player active" id="playerX">
+                <div class="player-icon"><i class="fas fa-times"></i></div>
+                <div class="player-name">Игрок X</div>
+            </div>
+            <div class="player" id="playerO">
+                <div class="player-icon"><i class="far fa-circle"></i></div>
+                <div class="player-name">Игрок O</div>
+            </div>
+        </div>
+        
+        <div class="status" id="status">Ходит: Игрок X</div>
+        
+        <div class="score">
+            <div class="score-item">
+                <div class="score-label">Побед X</div>
+                <div class="score-value" id="scoreX">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Ничьи</div>
+                <div class="score-value" id="scoreDraw">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Побед O</div>
+                <div class="score-value" id="scoreO">0</div>
+            </div>
+        </div>
+        
+        <div class="board" id="board">
+            <div class="cell" data-cell-index="0"></div>
+            <div class="cell" data-cell-index="1"></div>
+            <div class="cell" data-cell-index="2"></div>
+            <div class="cell" data-cell-index="3"></div>
+            <div class="cell" data-cell-index="4"></div>
+            <div class="cell" data-cell-index="5"></div>
+            <div class="cell" data-cell-index="6"></div>
+            <div class="cell" data-cell-index="7"></div>
+            <div class="cell" data-cell-index="8"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-restart" id="restartBtn">
+                <i class="fas fa-sync-alt"></i> Новая игра
+            </button>
+            <button class="btn btn-new-game" id="resetScoreBtn">
+                <i class="fas fa-trash-alt"></i> Сбросить счёт
+            </button>
+        </div>
+        
+        <div class="footer">
+          крестики-нолики
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cells = document.querySelectorAll('.cell');
+            const statusText = document.getElementById('status');
+            const restartBtn = document.getElementById('restartBtn');
+            const resetScoreBtn = document.getElementById('resetScoreBtn');
+            const playerXEl = document.getElementById('playerX');
+            const playerOEl = document.getElementById('playerO');
+            const scoreXEl = document.getElementById('scoreX');
+            const scoreOEl = document.getElementById('scoreO');
+            const scoreDrawEl = document.getElementById('scoreDraw');
+            const soundToggle = document.getElementById('soundToggle');
+            
+            let currentPlayer = 'X';
+            let gameActive = true;
+            let gameState = ['', '', '', '', '', '', '', '', ''];
+            let scores = {
+                'X': 0,
+                'O': 0,
+                'draw': 0
+            };
+            let soundEnabled = true;
+            
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // горизонтальные
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // вертикальные
+                [0, 4, 8], [2, 4, 6]             // диагональные
+            ];
+            
+            // Функции для работы со звуком
+            function playClickSound() {
+                if (!soundEnabled) return;
+                
+                try {
+                    const context = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(800, context.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.2);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    
+                    oscillator.start();
+                    oscillator.stop(context.currentTime + 0.2);
+                } catch (e) {
+                    console.log("Audio context not supported");
+                }
+            }
+            
+            function playWinSound() {
+                if (!soundEnabled) return;
+                
+                try {
+                    const context = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(523.25, context.currentTime); // нота C5
+                    gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    
+                    oscillator.start();
+                    
+                    // Проигрываем последовательность нот для победы
+                    oscillator.frequency.setValueAtTime(659.25, context.currentTime + 0.15); // E5
+                    oscillator.frequency.setValueAtTime(783.99, context.currentTime + 0.3); // G5
+                    
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.6);
+                    oscillator.stop(context.currentTime + 0.6);
+                } catch (e) {
+                    console.log("Audio context not supported");
+                }
+            }
+            
+            function playDrawSound() {
+                if (!soundEnabled) return;
+                
+                try {
+                    const context = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(392.00, context.currentTime); // нота G4
+                    gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    
+                    oscillator.start();
+                    
+                    // Плавно снижаем частоту и громкость
+                    oscillator.frequency.exponentialRampToValueAtTime(196.00, context.currentTime + 0.5); // G3
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.5);
+                    
+                    oscillator.stop(context.currentTime + 0.5);
+                } catch (e) {
+                    console.log("Audio context not supported");
+                }
+            }
+            
+            function playButtonSound() {
+                if (!soundEnabled) return;
+                
+                try {
+                    const context = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    
+                    oscillator.type = 'square';
+                    oscillator.frequency.setValueAtTime(600, context.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, context.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.1);
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    
+                    oscillator.start();
+                    oscillator.stop(context.currentTime + 0.1);
+                } catch (e) {
+                    console.log("Audio context not supported");
+                }
+            }
+            
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    soundToggle.innerHTML = '<i class="fas fa-volume-up"></i>';
+                    playButtonSound();
+                } else {
+                    soundToggle.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                }
+            }
+            
+            // Инициализация игры
+            function initGame() {
+                updatePlayerIndicator();
+                updateScores();
+            }
+            
+            function handleCellClick(e) {
+                const cell = e.target;
+                const cellIndex = parseInt(cell.getAttribute('data-cell-index'));
+                
+                if (gameState[cellIndex] !== '' || !gameActive) {
+                    return;
+                }
+                
+                // Воспроизводим звук клика
+                playClickSound();
+                
+                // Анимация появления символа
+                cell.style.opacity = '0';
+                cell.style.transform = 'scale(0.5)';
+                
+                gameState[cellIndex] = currentPlayer;
+                cell.textContent = currentPlayer;
+                cell.classList.add(currentPlayer.toLowerCase());
+                
+                // Запуск анимации
+                setTimeout(() => {
+                    cell.style.opacity = '1';
+                    cell.style.transform = 'scale(1)';
+                }, 50);
+                
+                if (checkWin()) {
+                    endGame(false);
+                    return;
+                }
+                
+                if (checkDraw()) {
+                    endGame(true);
+                    return;
+                }
+                
+                // Смена игрока
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updatePlayerIndicator();
+                statusText.textContent = `Ходит: Игрок ${currentPlayer}`;
+            }
+            
+            function checkWin() {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            
+            function highlightWinningCells() {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                        cells[a].classList.add('win');
+                        cells[b].classList.add('win');
+                        cells[c].classList.add('win');
+                        break;
+                    }
+                }
+            }
+            
+            function checkDraw() {
+                return !gameState.includes('');
+            }
+            
+            function endGame(isDraw) {
+                gameActive = false;
+                
+                if (isDraw) {
+                    statusText.textContent = 'Ничья!';
+                    scores.draw++;
+                    updateScores();
+                    playDrawSound();
+                } else {
+                    statusText.textContent = `Победил: Игрок ${currentPlayer}!`;
+                    scores[currentPlayer]++;
+                    updateScores();
+                    highlightWinningCells();
+                    createConfetti();
+                    playWinSound();
+                }
+            }
+            
+            function updatePlayerIndicator() {
+                if (currentPlayer === 'X') {
+                    playerXEl.classList.add('active');
+                    playerOEl.classList.remove('active');
+                } else {
+                    playerOEl.classList.add('active');
+                    playerXEl.classList.remove('active');
+                }
+            }
+            
+            function updateScores() {
+                scoreXEl.textContent = scores.X;
+           
